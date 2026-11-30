@@ -85,6 +85,14 @@ fn str_field(m: &Value, key: &str) -> String {
     }
 }
 
+pub fn phone_for_copy(number: &str) -> &str {
+    if number.len() == 11 && number.starts_with('1') && number.bytes().all(|b| b.is_ascii_digit()) {
+        &number[1..]
+    } else {
+        number
+    }
+}
+
 pub fn format_phone(number: &str) -> String {
     let digits = match number.len() {
         10 => number,
@@ -141,6 +149,22 @@ mod tests {
         assert_eq!(format_phone("25551234567"), "25551234567");
         assert_eq!(format_phone("+15551234567"), "+15551234567");
         assert_eq!(format_phone("555-123-4567"), "555-123-4567");
+    }
+
+    #[test]
+    fn copies_us_numbers_without_country_code() {
+        assert_eq!(phone_for_copy("15551234567"), "5551234567");
+        for number in [
+            "1555123456",
+            "5551234567",
+            "25551234567",
+            "+15551234567",
+            "1555-123456",
+            "155512345\u{e9}",
+            "",
+        ] {
+            assert_eq!(phone_for_copy(number), number);
+        }
     }
 
     #[test]
