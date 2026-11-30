@@ -543,7 +543,7 @@ pub fn sms(user: &User, features: Features, quackr: &Quackr, messages: Option<&[
              {cards}\
              <script src=\"{js}\" defer></script>",
             title = page_title("SMS"),
-            raw = esc(&quackr.phone_number),
+            raw = esc(sms::phone_for_copy(&quackr.phone_number)),
             shown = esc(&sms::format_phone(&quackr.phone_number)),
             copy_icon = icon(ICON_COPY),
             js = asset("/static/copy.js"),
@@ -1677,7 +1677,7 @@ mod tests {
         let html = sms(&user(1, "mike", true), sms_on(), &quackr(), Some(&[]));
         assert!(html.contains("side-link active\" href=\"/sms\""));
         assert!(html.contains("(555) 123-4567"));
-        assert!(html.contains("data-copy=\"15551234567\""));
+        assert!(html.contains("data-copy=\"5551234567\""));
         assert!(html.contains("class=\"btn btn-outline-primary sms-phone\""));
         assert!(html.contains("aria-label=\"Copy phone number (555) 123-4567\""));
         assert!(html.contains("data-copy-label aria-live=\"polite\"></span>"));
